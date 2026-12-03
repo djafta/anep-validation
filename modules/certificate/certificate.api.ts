@@ -57,7 +57,7 @@ async function getCertificateData(token: string) {
 
   if (response.ok) {
     console.log('Certificate data fetched successfully');
-    return await response.json();
+    return await response.json() as any;
   }
 
   return null;
