@@ -1,3 +1,5 @@
+import { Agent, fetch } from "undici";
+
 async function getCredentials(): Promise<{ Token: string, Expires: string } | null> {
 
   const body = JSON.stringify({
@@ -13,11 +15,16 @@ async function getCredentials(): Promise<{ Token: string, Expires: string } | nu
     headers: {
       "Content-Type": "application/json",
     },
+    dispatcher: new Agent({
+      connect: {
+        rejectUnauthorized: process.env.IGNORE_INVALID_CERTIFICATES !== 'true',
+      },
+    }),
     body
   });
 
   if (response.ok) {
-    return response.json();
+    return await response.json() as any;
   }
 
   return null;
@@ -38,14 +45,19 @@ async function getCertificateData(token: string) {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${ Token }`,
-    }
+    },
+    dispatcher: new Agent({
+      connect: {
+        rejectUnauthorized: process.env.IGNORE_INVALID_CERTIFICATES !== 'true',
+      },
+    }),
   })
 
   console.log(response)
 
   if (response.ok) {
     console.log('Certificate data fetched successfully');
-    return response.json();
+    return await response.json();
   }
 
   return null;
